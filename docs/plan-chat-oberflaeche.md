@@ -148,8 +148,8 @@ vorher allein mit `curl` prüfen.
    Danach `docker compose start postgres`.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: mvn clean test im Maven-Container 32/32 grün (6 neu). Im Stack: 200 mit allen Feldern, neue Nachricht zuletzt; roomId=abc und ohne roomId 400; postgres gestoppt 503 nach 3,0 s, danach wieder 200. Zusatz: DB schon beim ersten Aufruf weg gibt auch 503. Fragen: warum Nachricht 11 (50 neueste, dann umgedreht), 400 macht Spring beim Umwandeln vor der Methode, erster Aufruf baut den Hikari-Pool auf. Alles richtig beantwortet.
+Korrigiert: Antwort benutzt das bestehende record ChatMessage statt eines neuen DTO. Die Testtabelle legt der Container mit message-table.sql (withInitScript) an.
 
 ---
 

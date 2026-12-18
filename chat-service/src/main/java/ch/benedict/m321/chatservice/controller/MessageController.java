@@ -1,14 +1,21 @@
 package ch.benedict.m321.chatservice.controller;
 
 import ch.benedict.m321.chatservice.dto.AcceptedResponse;
+import ch.benedict.m321.chatservice.dto.ChatMessage;
 import ch.benedict.m321.chatservice.dto.SendMessageRequest;
+import ch.benedict.m321.chatservice.repository.MessageRepository;
 import ch.benedict.m321.chatservice.service.MessageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Die interne REST-Schnittstelle des chat-service.
@@ -22,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class MessageController {
 
     private final MessageService messageService;
+    private final MessageRepository messageRepository;
 
     /**
      * Nimmt eine Nachricht entgegen.
@@ -34,5 +42,17 @@ public class MessageController {
     public ResponseEntity<AcceptedResponse> send(@Valid @RequestBody SendMessageRequest request) {
         AcceptedResponse response = messageService.accept(request);
         return ResponseEntity.accepted().body(response);
+    }
+
+    /**
+     * Liefert den Verlauf eines Raums: die letzten 50 Nachrichten, älteste zuerst.
+     *
+     * Die Seite braucht ihn beim Öffnen eines Raums und nach jedem Wiederverbinden
+     * (Spezifikation 2, GET /messages). Fehlt roomId oder ist sie keine UUID,
+     * antwortet Spring selbst mit 400, bevor diese Methode läuft.
+     */
+    @GetMapping("/messages")
+    public List<ChatMessage> history(@RequestParam UUID roomId) {
+        return messageRepository.findLatest(roomId);
     }
 }

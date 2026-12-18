@@ -8,6 +8,16 @@ spring:
     port: 5672
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+  datasource:
+    # Dieselben drei Variablen wie beim batch-writer. Der chat-service liest
+    # damit nur den Verlauf, er legt keine Tabelle an (kein schema.sql).
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB:chat}
+    username: ${POSTGRES_USER:chat}
+    password: ${POSTGRES_PASSWORD:chat}
+    hikari:
+      # Höchstens 3 s auf eine Verbindung warten. Ist die Datenbank weg, kommt
+      # die 503 damit nach 3 s und nicht erst nach dem Vorgabewert von 30 s.
+      connection-timeout: 3000
 
 server:
   port: 8080

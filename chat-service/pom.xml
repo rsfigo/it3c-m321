@@ -27,6 +27,20 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
+        <!-- JdbcTemplate zum Lesen des Verlaufs. Bewusst kein JPA: Das SQL
+             soll sichtbar im Code stehen, wie beim batch-writer. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- JDBC-Treiber für PostgreSQL, nur zur Laufzeit gebraucht -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Prüfung der eingehenden Felder (@NotNull, @NotBlank) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -61,6 +75,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>rabbitmq</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Startet im Test eine echte PostgreSQL für den Verlauf -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -26,8 +26,15 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      # Zum Lesen des Verlaufs (GET /messages). Geschrieben wird nur vom batch-writer.
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     networks:
       - chat-net
@@ -37,7 +44,7 @@ services:
     image: postgres:16
     environment:
       # Mit diesen drei Werten legt das Image beim ersten Start Datenbank und
-      # Benutzer an. Der batch-writer liest dieselben Variablen.
+      # Benutzer an. batch-writer und chat-service lesen dieselben Variablen.
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
