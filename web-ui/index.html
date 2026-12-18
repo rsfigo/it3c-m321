@@ -29,10 +29,11 @@
     <!-- Die Nachrichten des Raums, älteste oben. app.js füllt die Liste. -->
     <main id="message-list" class="message-list"></main>
 
-    <!-- Unten: das Eingabefeld. Senden kommt erst in Schritt 4, darum noch gesperrt. -->
+    <!-- Unten: das Eingabefeld. Es steht in einem form, damit Enter und der Knopf
+         dasselbe Ereignis "submit" auslösen. -->
     <form id="send-form" class="send-form">
-        <input id="message-input" type="text" placeholder="Nachricht …" disabled>
-        <button id="send-button" type="submit" disabled>Senden</button>
+        <input id="message-input" type="text" placeholder="Nachricht …" autocomplete="off">
+        <button id="send-button" type="submit">Senden</button>
     </form>
 
     <!-- app.js legt nur Funktionen an. Gestartet wird die Seite erst mit start(),

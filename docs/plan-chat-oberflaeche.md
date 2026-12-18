@@ -245,8 +245,8 @@ setzen darauf auf. Das Wiederverbinden kommt erst in Schritt 5.
    Text steht noch im Feld. Danach `docker compose start chat-service`.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: Tests 1–5 im Browser grün (S3 nach 0,3 s in beiden Fenstern genau einmal, Enter ohne Neuladen, Doppelklick sendet einmal, ohne Namen und nur Leerzeichen nichts gesendet, S4 ohne fremde Nachrichten, S7 Fehlermeldung nach 2 s und Text bleibt). Fragen: warum nur der Stream anzeigt, wann findFirstNewer davor einfügt, wozu die Sperr-Prüfung in onSubmit. Alles richtig beantwortet.
+Korrigiert: Zwei Fenster im selben Chrome teilten über localStorage dieselbe senderId, jede Nachricht stand in beiden rechts. senderId jetzt im sessionStorage (pro Fenster), Name bleibt im localStorage. Geprüft: A rechts, B links, nach Neuladen gleiche senderId.
 
 ---
 

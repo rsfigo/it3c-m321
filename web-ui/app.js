@@ -10,7 +10,8 @@ const ROOMS = [
     { name: "Pause", id: "33333333-3333-3333-3333-333333333333" },
 ];
 
-// Unter diesen Schlüsseln merkt sich der Browser senderId und Namen (Spezifikation 2, senderId).
+// Unter diesen Schlüsseln merkt sich der Browser senderId (im sessionStorage) und
+// Namen (im localStorage), siehe Spezifikation 2, senderId.
 const SENDER_ID_KEY = "chat.senderId";
 const NAME_KEY = "chat.name";
 
@@ -23,27 +24,35 @@ let currentRoomId = null;
 // Die ids aller angezeigten Nachrichten. Eine bekannte id wird nicht nochmals angezeigt.
 const shownIds = new Set();
 
+// Die offene Live-Verbindung zum aktuellen Raum (GET /stream). null, solange keine offen ist.
+let eventSource = null;
+
 /**
- * Startet die Seite: senderId und Name laden, Räume eintragen, ersten Raum öffnen.
+ * Startet die Seite: senderId und Name laden, Räume und Senden einrichten, ersten Raum öffnen.
  */
 function start() {
     senderId = loadSenderId();
     setupNameField();
     setupRoomSelect();
+    setupSendForm();
     const firstRoom = ROOMS[0];
     switchRoom(firstRoom.id);
 }
 
 /**
- * Holt die senderId aus dem localStorage. Beim allerersten Besuch gibt es noch
- * keine: dann wird eine neue erzeugt und gespeichert. So bleibt sie auch nach
- * einem Neuladen gleich, und die eigenen Nachrichten im Verlauf stehen weiter rechts.
+ * Holt die senderId aus dem sessionStorage. Im ersten Aufruf eines Fensters gibt
+ * es noch keine: dann wird eine neue erzeugt und gespeichert.
+ *
+ * sessionStorage statt localStorage: Er gilt pro Fenster (Tab). Zwei Fenster im
+ * selben Browser sind so zwei verschiedene Personen, und jedes zeigt nur seine
+ * eigenen Nachrichten rechts (S3). Beim Neuladen desselben Fensters bleibt die
+ * senderId erhalten, die eigenen Nachrichten im Verlauf stehen weiter rechts.
  */
 function loadSenderId() {
-    let id = localStorage.getItem(SENDER_ID_KEY);
+    let id = sessionStorage.getItem(SENDER_ID_KEY);
     if (id === null) {
         id = crypto.randomUUID();
-        localStorage.setItem(SENDER_ID_KEY, id);
+        sessionStorage.setItem(SENDER_ID_KEY, id);
     }
     return id;
 }
@@ -92,14 +101,51 @@ function onRoomChange(event) {
 }
 
 /**
- * Wechselt in einen Raum: Liste und gemerkte ids leeren, dann den Verlauf laden.
- * Die Seite lädt dabei nicht neu (S4).
+ * Wechselt in einen Raum, ohne die Seite neu zu laden (S4).
+ *
+ * Zuerst wird die Live-Verbindung des alten Raums geschlossen, sonst kämen dessen
+ * Nachrichten weiter in die neue Liste. Der Stream wird vor dem Verlauf geöffnet:
+ * Eine Nachricht, die dazwischen ankommt, steht dann in beiden, und das Set
+ * verhindert, dass sie doppelt erscheint.
  */
 function switchRoom(roomId) {
     currentRoomId = roomId;
+    closeStream();
     clearMessages();
     hideError();
+    openStream(roomId);
     loadHistory(roomId);
+}
+
+/**
+ * Öffnet die Live-Verbindung GET /stream?roomId=… für einen Raum.
+ * Jede neue Nachricht des Raums kommt als Ereignis "message" an.
+ */
+function openStream(roomId) {
+    const url = "/stream?roomId=" + encodeURIComponent(roomId);
+    eventSource = new EventSource(url);
+    eventSource.addEventListener("message", onStreamMessage);
+}
+
+/**
+ * Schliesst die Live-Verbindung, falls eine offen ist. Danach kommen von ihr
+ * keine Ereignisse mehr.
+ */
+function closeStream() {
+    if (eventSource === null) {
+        return;
+    }
+    eventSource.close();
+    eventSource = null;
+}
+
+/**
+ * Eine Nachricht kam über den Stream. In event.data steht sie als JSON,
+ * dieselben Felder wie im Verlauf.
+ */
+function onStreamMessage(event) {
+    const message = JSON.parse(event.data);
+    insertMessage(message);
 }
 
 /**
@@ -156,7 +202,10 @@ async function fetchHistory(roomId) {
 
 /**
  * Zeigt eine Nachricht an, aber nur, wenn ihre id noch nicht angezeigt wird.
- * Der Verlauf kommt schon sortiert, darum wird hier nur angehängt.
+ *
+ * Verlauf und Stream benutzen beide diese Funktion. Weil eine Stream-Nachricht
+ * vor dem Verlauf ankommen kann, wird nicht einfach angehängt, sondern nach
+ * sentAt einsortiert: vor die erste Nachricht, die neuer ist.
  */
 function insertMessage(message) {
     if (shownIds.has(message.id)) {
@@ -166,8 +215,28 @@ function insertMessage(message) {
 
     const element = createMessageElement(message);
     const messageList = document.getElementById("message-list");
-    messageList.append(element);
+    const newerElement = findFirstNewer(messageList, message.sentAt);
+    if (newerElement === null) {
+        messageList.append(element);
+    } else {
+        messageList.insertBefore(element, newerElement);
+    }
     messageList.scrollTop = messageList.scrollHeight;
+}
+
+/**
+ * Sucht in der Liste die erste Nachricht, die später gesendet wurde als sentAt.
+ * Gibt null zurück, wenn es keine gibt. Dann gehört die neue Nachricht ans Ende.
+ */
+function findFirstNewer(messageList, sentAt) {
+    const time = Date.parse(sentAt);
+    for (const element of messageList.children) {
+        const elementTime = Date.parse(element.dataset.sentAt);
+        if (elementTime > time) {
+            return element;
+        }
+    }
+    return null;
 }
 
 /**
@@ -179,6 +248,8 @@ function insertMessage(message) {
 function createMessageElement(message) {
     const element = document.createElement("div");
     element.className = "message";
+    // Die Zeit merkt sich das div selbst, damit findFirstNewer einsortieren kann.
+    element.dataset.sentAt = message.sentAt;
     if (message.senderId === senderId) {
         element.classList.add("own");
     }
@@ -204,6 +275,82 @@ function formatTime(sentAt) {
     const date = new Date(sentAt);
     const time = date.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
     return time;
+}
+
+/**
+ * Verbindet das Formular unten mit onSubmit. Enter im Eingabefeld und ein Klick
+ * auf «Senden» lösen beide dasselbe Ereignis "submit" aus.
+ */
+function setupSendForm() {
+    const sendForm = document.getElementById("send-form");
+    sendForm.addEventListener("submit", onSubmit);
+}
+
+/**
+ * Sendet den Text aus dem Eingabefeld (S3, S6, S7).
+ *
+ * Die Nachricht wird hier nicht angezeigt. Sie kommt wie jede andere über den
+ * Stream zurück und erscheint so genau einmal, in allen Fenstern gleich.
+ * Der Knopf ist gesperrt, bis die Antwort da ist: Ein Doppelklick sendet nur einmal.
+ */
+async function onSubmit(event) {
+    event.preventDefault();
+
+    const sendButton = document.getElementById("send-button");
+    if (sendButton.disabled) {
+        return;
+    }
+
+    const nameInput = document.getElementById("name-input");
+    const name = nameInput.value.trim();
+    if (name === "") {
+        showError("Bitte zuerst einen Namen eingeben");
+        return;
+    }
+
+    const messageInput = document.getElementById("message-input");
+    const text = messageInput.value;
+    if (text.trim() === "") {
+        return;
+    }
+
+    sendButton.disabled = true;
+    const accepted = await sendMessage(name, text);
+    if (accepted) {
+        messageInput.value = "";
+        hideError();
+    } else {
+        showError("Senden fehlgeschlagen, bitte nochmals versuchen");
+    }
+    sendButton.disabled = false;
+}
+
+/**
+ * Schickt POST /messages und gibt true zurück, wenn der chat-service mit 202
+ * geantwortet hat. Jeder andere Status (400, 502, 503) und ein Netzfehler
+ * geben false. Dann bleibt der Text im Eingabefeld stehen (S7).
+ */
+async function sendMessage(senderName, content) {
+    const body = {
+        roomId: currentRoomId,
+        senderId: senderId,
+        senderName: senderName,
+        content: content,
+    };
+    const json = JSON.stringify(body);
+    const request = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: json,
+    };
+
+    try {
+        const response = await fetch("/messages", request);
+        return response.status === 202;
+    } catch (error) {
+        console.warn("Message not sent", error);
+        return false;
+    }
 }
 
 /**
