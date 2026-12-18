@@ -1,5 +1,5 @@
-# Ausbaustufe 2: Broker, chat-service, Datenbank und batch-writer.
-# Keycloak, web-gateway und load-generator kommen in späteren Schritten dazu.
+# Ausbaustufe 3: Broker, chat-service, Datenbank, batch-writer und Gateway.
+# Keycloak und load-generator kommen in späteren Schritten dazu.
 services:
 
   rabbitmq:
@@ -79,8 +79,23 @@ services:
     networks:
       - chat-net
 
-# KEIN ports:-Eintrag in dieser Datei. Der einzige offene Port des
-# Gesamtsystems gehört später dem web-gateway.
+  # Der einzige Dienst, den der Browser erreicht (Spezifikation 1, S1).
+  # nginx liefert die Seite aus web-ui/ aus und leitet /messages und /stream
+  # an den chat-service weiter.
+  gateway:
+    build:
+      # Wurzelverzeichnis als Kontext, weil das Image gateway/ UND web-ui/ braucht.
+      context: .
+      dockerfile: gateway/Dockerfile
+    depends_on:
+      - chat-service
+    # Der EINZIGE ports:-Eintrag dieser Datei: localhost:8080 -> Port 80 im Container.
+    # Alle anderen Dienste sind nur im internen Netz chat-net erreichbar.
+    ports:
+      - "8080:80"
+    networks:
+      - chat-net
+
 volumes:
   chat-db-data:
 

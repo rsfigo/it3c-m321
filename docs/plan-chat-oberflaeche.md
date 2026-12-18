@@ -101,8 +101,8 @@ Seite noch den chat-service.
    eine `data:`-Zeile.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: Tests 1–5 grün (nur gateway mit 0.0.0.0:8080, Stream-Zeile nach 0,5 s, nach Neustart erst 502, dann 202). Zusatztest: alte IP mit Platzhalter-Container besetzt, chat-service bekam neue IP (.4 → .7), Gateway folgte. Fragen: resolver/Variable (sonst feste IP), location = (Abfrage zählt nicht), 502 kommt von nginx, solange Spring startet. Alles richtig beantwortet; Hinweis: normaler restart behält oft die IP.
+Korrigiert: nginx.conf liegt im Image als conf.d/default.conf (nur server-Block). Kommentare in docker-compose.yml zum web-gateway nachgeführt.
 
 ---
 
