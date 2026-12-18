@@ -29,7 +29,8 @@ Gelten für **jeden** Schritt:
 
 Nicht in diesem Plan: Keycloak und Login, Räume anlegen, Mitglieder einladen, React,
 JavaFX-Client, mehrere Gateway-Instanzen. Die kleine Lücke beim Wiederverbinden (eine
-Nachricht ist noch nicht in der DB, aber auch nicht mehr im Stream) bleibt bestehen.
+Nachricht ist noch nicht in der DB, aber auch nicht mehr im Stream) ist mit dem zweiten
+Verlaufs-Abruf nach 1 s geschlossen.
 
 ## Dateien
 

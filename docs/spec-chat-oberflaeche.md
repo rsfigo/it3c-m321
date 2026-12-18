@@ -55,8 +55,10 @@ Dazu kommt `test.html`, die Testseite für S5 und S6. Die Lehrperson öffnet sie
 
 ### senderId
 
-Die Seite erzeugt sie beim ersten Besuch mit `crypto.randomUUID()` und speichert sie mit
-dem Namen im `localStorage`. Man könnte sie fälschen. Das löst erst ein Login mit Keycloak.
+Die Seite erzeugt sie beim ersten Besuch mit `crypto.randomUUID()` und speichert sie im
+`sessionStorage`. So hat jedes Fenster seine eigene `senderId`, und zwei Fenster im selben
+Browser sind zwei Personen (S3). Der Name bleibt im `localStorage`. Man könnte die
+`senderId` fälschen. Das löst erst ein Login mit Keycloak.
 
 ### Herkunft des Verlaufs (Backend-Änderung)
 
