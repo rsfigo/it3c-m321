@@ -22,6 +22,10 @@
         </label>
     </header>
 
+    <!-- Hinweis, solange die Live-Verbindung weg ist (S5). app.js zeigt ihn bei
+         "error" und versteckt ihn wieder bei "open". -->
+    <p id="connection-notice" class="notice" hidden>Verbindung unterbrochen – verbinde neu …</p>
+
     <!-- Fehlermeldungen, zum Beispiel «Verlauf konnte nicht geladen werden».
          "hidden" versteckt das Element, bis app.js einen Text hineinschreibt. -->
     <p id="error-message" class="error" hidden></p>

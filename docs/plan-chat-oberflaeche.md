@@ -298,8 +298,8 @@ abbrechen kann.
    der Entwicklerwerkzeuge ist nur ein offener `/stream` zu sehen.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: Hinweis nach Neustart in beiden Fenstern sichtbar, nach 6 s weg; nach dem Neustart gesendet in beiden genau einmal; data-id-Vergleich 17 = 17; Raumwechsel während der 3 s stoppt den alten Timer und verbindet in den neuen Raum. Fragen: reconnectTimer zurücksetzen (sonst hängt die Seite schon nach einem langen Neustart), zweiter Abruf nach 1 s und Set, warum der Verlauf nur bei open lädt. Alles richtig beantwortet.
+Korrigiert: Test 2 schlug fehl: Nachricht kurz vor dem Neuverbinden fehlte, weil der batch-writer erst nach dem Verlaufs-Abruf schrieb (die Lücke aus der Abgrenzung). handleOpen holt den Verlauf jetzt nach 1 s ein zweites Mal, danach grün. Ausserdem fehlte bei gestopptem chat-service nach dem Neuladen «Verlauf konnte nicht geladen werden» (S7), weil nie ein open kam: neue Variable historyLoaded, error zeigt die Meldung, solange kein Verlauf geladen ist.
 
 ---
 

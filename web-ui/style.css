@@ -28,6 +28,15 @@ body {
     color: #8a1c1c;
 }
 
+/* Hinweis bei unterbrochener Verbindung: gelb, weil es kein Fehler der Person ist,
+   sondern ein Zustand, der von selbst wieder verschwindet (S5). */
+.notice {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: #fff4c2;
+    color: #5c4a00;
+}
+
 /* Die Nachrichtenliste nimmt den ganzen freien Platz und scrollt selbst. */
 .message-list {
     flex: 1;
