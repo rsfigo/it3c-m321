@@ -1,12 +1,43 @@
 <!DOCTYPE html>
-<!-- Platzhalter aus Schritt 1: zeigt nur, dass das Gateway die Seite ausliefert.
-     Schritt 3 ersetzt ihn durch die richtige Chat-Seite. -->
+<!-- Die einzige Seite der Chat-Oberfläche (Spezifikation 3).
+     Das Gateway liefert sie unter http://localhost:8080 aus. -->
 <html lang="de">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chat</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <p>Gateway läuft</p>
+    <!-- Oben: wer ich bin und in welchem Raum ich bin (S2). -->
+    <header class="toolbar">
+        <label>
+            Name:
+            <input id="name-input" type="text" maxlength="40" placeholder="Dein Name">
+        </label>
+        <label>
+            Raum:
+            <!-- Die Räume trägt app.js aus der festen Liste ein. -->
+            <select id="room-select"></select>
+        </label>
+    </header>
+
+    <!-- Fehlermeldungen, zum Beispiel «Verlauf konnte nicht geladen werden».
+         "hidden" versteckt das Element, bis app.js einen Text hineinschreibt. -->
+    <p id="error-message" class="error" hidden></p>
+
+    <!-- Die Nachrichten des Raums, älteste oben. app.js füllt die Liste. -->
+    <main id="message-list" class="message-list"></main>
+
+    <!-- Unten: das Eingabefeld. Senden kommt erst in Schritt 4, darum noch gesperrt. -->
+    <form id="send-form" class="send-form">
+        <input id="message-input" type="text" placeholder="Nachricht …" disabled>
+        <button id="send-button" type="submit" disabled>Senden</button>
+    </form>
+
+    <!-- app.js legt nur Funktionen an. Gestartet wird die Seite erst mit start(),
+         damit eine Testseite dieselben Funktionen laden kann, ohne die App zu starten. -->
+    <script src="app.js"></script>
+    <script>start();</script>
 </body>
 </html>

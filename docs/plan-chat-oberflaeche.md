@@ -198,8 +198,8 @@ Anzeige auf.
    werden». Danach `docker compose start chat-service`.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: Tests 1–6 im Browser grün (älteste oben mit Name · Zeit, Name bleibt nach Neuladen, schnelle Raumwechsel ohne gemischte Liste, XSS als Text mit 0 img-Elementen, 2000 Zeichen brechen um, Fehlermeldung bei gestopptem chat-service). Eigene Nachricht rechts und blau. Fragen: Wettlauf beim Raumwechsel, warum das Set geleert wird, warum die Zeitgrenze in nginx und nicht im Browser. Alles richtig beantwortet.
+Korrigiert: Bei gestopptem chat-service kam die 502 erst nach 24 s (Docker-DNS fragt draussen nach). nginx.conf: resolver_timeout 2s, proxy_connect_timeout 3s, ipv6=off; jetzt 502 nach 2 s, Neustart weiter geprüft. app.js legt schon jetzt nur Funktionen an, start() in index.html (vorgezogen aus Schritt 6).
 
 ---
 

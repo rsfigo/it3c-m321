@@ -1,0 +1,79 @@
+/* Das Aussehen der Chat-Seite. Schlicht, damit man jede Regel erklären kann. */
+
+/* Die Seite füllt das ganze Fenster: oben die Leiste, in der Mitte die Liste,
+   unten das Eingabefeld. Nur die Liste scrollt. */
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: #f4f4f6;
+}
+
+/* Die Leiste oben mit Name und Raum. */
+.toolbar {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.75rem 1rem;
+    background: #2f3e5c;
+    color: white;
+}
+
+/* Fehlermeldungen: rot, damit man sie nicht übersieht. */
+.error {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: #fde2e2;
+    color: #8a1c1c;
+}
+
+/* Die Nachrichtenliste nimmt den ganzen freien Platz und scrollt selbst. */
+.message-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+/* Eine Nachricht: eine Blase, höchstens 70 % breit, links (fremde Nachricht). */
+.message {
+    align-self: flex-start;
+    max-width: 70%;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.6rem;
+    background: white;
+}
+
+/* Eigene Nachrichten stehen rechts und haben eine andere Farbe (S3). */
+.message.own {
+    align-self: flex-end;
+    background: #d6ecff;
+}
+
+/* Die Zeile «Name · Zeit», klein und grau. */
+.message-header {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+/* Der Inhalt. overflow-wrap: anywhere bricht auch ein Wort mit 2000 Zeichen
+   am Rand um (S6). pre-wrap behält Leerzeichen und Zeilenumbrüche bei. */
+.message-content {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Das Eingabefeld unten über die ganze Breite, der Knopf daneben. */
+.send-form {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: white;
+}
+
+.send-form input {
+    flex: 1;
+}
