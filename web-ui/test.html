@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Die Testseite für S5 und S6 (Plan Schritt 6).
+     Die Lehrperson hat nur Docker und Chrome, kein npm und kein Java. Darum laufen
+     die Tests hier im Browser: http://localhost:8080/test.html öffnen, grün oder rot lesen.
+     Getestet wird im echten DOM, also genau dort, wo textContent wirkt. -->
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Tests der Chat-Seite</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 1.5rem; }
+        .pass { color: #1b6b2a; }
+        .fail { color: #a11d1d; }
+        /* Die App-Elemente braucht app.js, sehen muss man sie nicht. */
+        .app-elements { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Tests der Chat-Seite</h1>
+    <!-- Hier schreibt jeder Test eine Zeile hinein: grün bestanden, rot nicht bestanden. -->
+    <ul id="results"></ul>
+
+    <!-- Dieselben Elemente mit denselben IDs wie in index.html. app.js sucht sie
+         über ihre ID, ohne sie würden die Funktionen mit einem Fehler abbrechen. -->
+    <div class="app-elements">
+        <p id="connection-notice" hidden></p>
+        <p id="error-message" hidden></p>
+        <main id="message-list"></main>
+    </div>
+
+    <!-- app.js legt nur Funktionen an. start() wird hier bewusst NICHT aufgerufen:
+         Die Tests rufen die Funktionen einzeln auf, ohne echte Verbindung. -->
+    <script src="app.js"></script>
+    <script>
+        // Ein Raum, den es im Chat nicht gibt. Holt handleOpen nach einer Sekunde
+        // den Verlauf ein zweites Mal (mit dem echten fetch), kommt eine leere Liste
+        // zurück, und die Testliste bleibt unverändert.
+        const TEST_ROOM_ID = "00000000-0000-0000-0000-000000000000";
+
+        // Drei Nachrichten mit aufsteigender Zeit, wie sie der chat-service liefert.
+        const MESSAGE_1 = createTestMessage("aaaaaaaa-0000-0000-0000-000000000001", "Eins", "2026-12-18T10:00:01Z");
+        const MESSAGE_2 = createTestMessage("aaaaaaaa-0000-0000-0000-000000000002", "Zwei", "2026-12-18T10:00:02Z");
+        const MESSAGE_3 = createTestMessage("aaaaaaaa-0000-0000-0000-000000000003", "Drei", "2026-12-18T10:00:03Z");
+
+        /**
+         * Baut eine Nachricht mit denselben Feldern wie GET /messages und der Stream.
+         */
+        function createTestMessage(id, content, sentAt) {
+            return {
+                id: id,
+                roomId: TEST_ROOM_ID,
+                senderId: "test-sender",
+                senderName: "Test",
+                content: content,
+                sentAt: sentAt,
+            };
+        }
+
+        /**
+         * Schreibt das Ergebnis eines Tests als grüne oder rote Zeile auf die Seite.
+         */
+        function report(name, passed, description) {
+            const line = document.createElement("li");
+            if (passed) {
+                line.className = "pass";
+                line.textContent = "✔ " + name + ": " + description;
+            } else {
+                line.className = "fail";
+                line.textContent = "✘ " + name + ": " + description;
+            }
+            const results = document.getElementById("results");
+            results.append(line);
+        }
+
+        /**
+         * Test S6: Fremder Text erscheint als Text.
+         * Würde createMessageElement innerHTML benutzen, entstünde ein echtes img,
+         * und onerror würde alert(1) ausführen.
+         */
+        function testForeignTextIsShownAsText() {
+            const dangerousText = "<img src=x onerror=alert(1)>";
+            const message = createTestMessage("bbbbbbbb-0000-0000-0000-000000000001", dangerousText, "2026-12-18T10:00:00Z");
+            const element = createMessageElement(message);
+
+            const image = element.querySelector("img");
+            const content = element.querySelector(".message-content");
+            const noImage = image === null;
+            const sameText = content.textContent === dangerousText;
+            const passed = noImage && sameText;
+
+            report("S6", passed, "<img src=x onerror=alert(1)> wird als Text angezeigt, es entsteht kein img-Element.");
+        }
+
+        /**
+         * Test S5: Nach dem Wiederverbinden steht nichts doppelt.
+         *
+         * Nachricht 1 und 2 sind vor dem Abbruch angekommen. Beim Wiederverbinden
+         * liefert der Verlauf 1, 2 und 3, danach kommt 3 nochmals über den Stream.
+         * Am Ende müssen genau 3 Nachrichten in der Reihenfolge 1, 2, 3 dastehen.
+         */
+        async function testNoDuplicatesAfterReconnect() {
+            const realFetch = window.fetch;
+            window.fetch = fakeFetch;
+            try {
+                currentRoomId = TEST_ROOM_ID;
+                clearMessages();
+                insertMessage(MESSAGE_1);
+                insertMessage(MESSAGE_2);
+                await handleOpen();
+                insertMessage(MESSAGE_3);
+            } finally {
+                window.fetch = realFetch;
+            }
+
+            const shownIdList = readShownIds();
+            const expectedIdList = [MESSAGE_1.id, MESSAGE_2.id, MESSAGE_3.id];
+            const shownText = shownIdList.join(",");
+            const expectedText = expectedIdList.join(",");
+            const passed = shownText === expectedText;
+
+            report("S5", passed, "Nach dem Wiederverbinden stehen genau 3 Nachrichten da, in der Reihenfolge 1, 2, 3, jede nur einmal.");
+        }
+
+        /**
+         * Ersetzt im Test S5 das echte fetch. Statt den chat-service zu fragen,
+         * gibt sie sofort eine Antwort mit Nachricht 1, 2 und 3 zurück.
+         */
+        async function fakeFetch(url) {
+            const response = {
+                ok: true,
+                status: 200,
+                json: readFakeMessages,
+            };
+            return response;
+        }
+
+        /**
+         * Der Inhalt der falschen Antwort: der Verlauf mit Nachricht 1, 2 und 3.
+         */
+        async function readFakeMessages() {
+            return [MESSAGE_1, MESSAGE_2, MESSAGE_3];
+        }
+
+        /**
+         * Liest die data-id aller Nachrichten in der Liste, von oben nach unten.
+         */
+        function readShownIds() {
+            const elements = document.querySelectorAll("#message-list [data-id]");
+            const ids = [];
+            for (const element of elements) {
+                ids.push(element.dataset.id);
+            }
+            return ids;
+        }
+
+        /**
+         * Führt beide Tests nacheinander aus.
+         */
+        async function runAllTests() {
+            testForeignTextIsShownAsText();
+            await testNoDuplicatesAfterReconnect();
+        }
+
+        runAllTests();
+    </script>
+</body>
+</html>

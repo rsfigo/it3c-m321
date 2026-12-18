@@ -344,8 +344,8 @@ echten DOM, genau dort, wo `textContent` wirkt.
 4. `localhost:8080` funktioniert weiter wie nach Schritt 5.
 
 **Geprüft und korrigiert:**
-Geprüft:
-Korrigiert:
+Geprüft: test.html zeigt S6 und S5 grün. Gegenprobe S6 mit innerHTML: rot, alert(1) löste wirklich aus (1×). Gegenprobe S5 ohne Set-Prüfung: rot. Chat-Seite läuft weiter. Fragen: finally beim Zurücksetzen von fetch, Nachricht 3 doppelt = Verlauf und neuer Stream beim Wiederverbinden, warum ein echter Browser nötig ist. Alles richtig beantwortet.
+Korrigiert: app.js musste nicht umgebaut werden (seit Schritt 3 nur Funktionen). Der Test nimmt den Raum 00000000-…, weil handleOpen nach 1 s den Verlauf nochmals mit dem echten fetch holt; für diesen Raum kommt eine leere Liste.
 
 ---
 
