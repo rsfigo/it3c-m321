@@ -19,6 +19,9 @@ Alle Pfade gelten an `http://localhost:8080`.
 
 Liefert `index.html`, `style.css` und `app.js`. `200`, sonst `404`.
 
+Dazu kommt `test.html`, die Testseite für S5 und S6. Die Lehrperson öffnet sie unter
+`localhost:8080/test.html` in Chrome.
+
 ### GET /messages?roomId=…
 
 * Hinein: `roomId` (UUID).
