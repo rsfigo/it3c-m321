@@ -374,3 +374,5 @@ Korrigiert: app.js musste nicht umgebaut werden (seit Schritt 3 nur Funktionen).
    Beispielwerte.
 
 **Geprüft und korrigiert:**
+Geprüft: S1 aus frischem Clone in leerem Ordner mit leerer DB nur nach README: nur gateway mit 0.0.0.0:8080, Seite und test.html laufen, beide Tests grün, erste Nachricht klappt. S8: git ls-files ohne .env und node_modules, .env.example vorhanden, git grep password nur Beispielwerte. Fragen: mehrstufiges Dockerfile baut ohne Java auf dem Host, warum mvn test im Build fehlt (-DskipTests, kein Docker im Build). Alles richtig beantwortet.
+Korrigiert: README-Sätze «Gateway folgt / später» nachgeführt, mvn-test-Kommentar nennt jetzt auch PostgreSQL.
